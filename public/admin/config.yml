@@ -61,7 +61,12 @@ collections:
       - { label: 'Podkategoria (opcjonalnie)', name: subcategory, widget: relation, collection: podkategorie, search_fields: [title], value_field: title, display_fields: [title], multiple: false, required: false }
       - { label: 'Miniaturka', name: thumbnail, widget: image, required: false }
       - { label: 'Nagranie Audio MP3 (opcjonalnie)', name: audio, widget: file, required: false, hint: 'Plik dźwiękowy zostanie automatycznie skompresowany do formatu lektora (Mono, 22 kHz, 32 kbps MP3). Aby wstawić odtwarzacz w wybranym miejscu tekstu, wpisz: [audio] lub [audio: Własny tytuł]' }
-      - { label: 'Treść', name: content, widget: markdown, hint: 'Fiszka/Quiz: [quiz: Pytanie?] Odpowiedź [/quiz] | Odtwarzacz MP3 w wybranym miejscu: [audio]' }
+      - label: 'Treść'
+        name: content
+        widget: markdown
+        buttons: [bold, italic, strikethrough, code, link, heading-one, heading-two, heading-three, heading-four, heading-five, heading-six, bulleted-list, numbered-list, task-list, quote]
+        editor_components: [kolor, marker, table, image, hr, code-block]
+        hint: 'Na pasku narzędzi: A = zmień kolor frazy | Zakreślacz = marker | Tabela = wstaw tabelkę | Fiszka: [quiz: Pytanie?] Odpowiedź [/quiz] | Audio w tekście: [audio]'
 
   - name: notatki_podstawa
     label: Notatki - Matura Podstawa
@@ -77,7 +82,12 @@ collections:
       - { label: 'Podkategoria (opcjonalnie)', name: subcategory, widget: relation, collection: podkategorie, search_fields: [title], value_field: title, display_fields: [title], multiple: false, required: false }
       - { label: 'Miniaturka', name: thumbnail, widget: image, required: false }
       - { label: 'Nagranie Audio MP3 (opcjonalnie)', name: audio, widget: file, required: false, hint: 'Plik dźwiękowy zostanie automatycznie skompresowany do formatu lektora (Mono, 22 kHz, 32 kbps MP3). Aby wstawić odtwarzacz w wybranym miejscu tekstu, wpisz: [audio] lub [audio: Własny tytuł]' }
-      - { label: 'Treść', name: content, widget: markdown, hint: 'Fiszka/Quiz: [quiz: Pytanie?] Odpowiedź [/quiz] | Odtwarzacz MP3 w wybranym miejscu: [audio]' }
+      - label: 'Treść'
+        name: content
+        widget: markdown
+        buttons: [bold, italic, strikethrough, code, link, heading-one, heading-two, heading-three, heading-four, heading-five, heading-six, bulleted-list, numbered-list, task-list, quote]
+        editor_components: [kolor, marker, table, image, hr, code-block]
+        hint: 'Na pasku narzędzi: A = zmień kolor frazy | Zakreślacz = marker | Tabela = wstaw tabelkę | Fiszka: [quiz: Pytanie?] Odpowiedź [/quiz] | Audio w tekście: [audio]'
 
   - name: notatki_rozszerzenie
     label: Notatki - Matura Rozszerzenie
@@ -93,4 +103,9 @@ collections:
       - { label: 'Podkategoria (opcjonalnie)', name: subcategory, widget: relation, collection: podkategorie, search_fields: [title], value_field: title, display_fields: [title], multiple: false, required: false }
       - { label: 'Miniaturka', name: thumbnail, widget: image, required: false }
       - { label: 'Nagranie Audio MP3 (opcjonalnie)', name: audio, widget: file, required: false, hint: 'Plik dźwiękowy zostanie automatycznie skompresowany do formatu lektora (Mono, 22 kHz, 32 kbps MP3). Aby wstawić odtwarzacz w wybranym miejscu tekstu, wpisz: [audio] lub [audio: Własny tytuł]' }
-      - { label: 'Treść', name: content, widget: markdown, hint: 'Fiszka/Quiz: [quiz: Pytanie?] Odpowiedź [/quiz] | Odtwarzacz MP3 w wybranym miejscu: [audio]' }
+      - label: 'Treść'
+        name: content
+        widget: markdown
+        buttons: [bold, italic, strikethrough, code, link, heading-one, heading-two, heading-three, heading-four, heading-five, heading-six, bulleted-list, numbered-list, task-list, quote]
+        editor_components: [kolor, marker, table, image, hr, code-block]
+        hint: 'Na pasku narzędzi: A = zmień kolor frazy | Zakreślacz = marker | Tabela = wstaw tabelkę | Fiszka: [quiz: Pytanie?] Odpowiedź [/quiz] | Audio w tekście: [audio]'

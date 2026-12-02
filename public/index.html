@@ -142,11 +142,124 @@
             background-image: linear-gradient(90deg, #1e293b 0px, #334155 40px, #1e293b 80px);
         }
 
+        /* Kolory wybranych fraz z edytora CMS */
+        .note-color strong, .note-color em,
+        .note-marker strong, .note-marker em {
+            color: inherit !important;
+        }
+        .note-color-czerwony { color: #dc2626; }
+        .note-color-niebieski { color: #2563eb; }
+        .note-color-indygo { color: #4f46e5; }
+        .note-color-zielony { color: #059669; }
+        .note-color-pomaranczowy { color: #d97706; }
+        .note-color-fioletowy { color: #9333ea; }
+        .note-color-rozowy { color: #db2777; }
+
+        html.dark .note-color-czerwony { color: #f87171; }
+        html.dark .note-color-niebieski { color: #60a5fa; }
+        html.dark .note-color-indygo { color: #818cf8; }
+        html.dark .note-color-zielony { color: #34d399; }
+        html.dark .note-color-pomaranczowy { color: #fbbf24; }
+        html.dark .note-color-fioletowy { color: #c084fc; }
+        html.dark .note-color-rozowy { color: #f472b6; }
+
+        /* Marker / Zakreślacz z edytora CMS */
+        mark.note-marker {
+            padding: 0.08em 0.34em;
+            border-radius: 0.32em;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+            color: #0f172a;
+        }
+        mark.note-marker-zolty { background-color: #fef08a; color: #1e293b; }
+        mark.note-marker-zielony { background-color: #bbf7d0; color: #064e3b; }
+        mark.note-marker-niebieski { background-color: #bae6fd; color: #0c4a6e; }
+        mark.note-marker-rozowy { background-color: #fbcfe8; color: #831843; }
+        mark.note-marker-pomaranczowy { background-color: #fed7aa; color: #7c2d12; }
+        mark.note-marker-fioletowy { background-color: #e9d5ff; color: #4c1d95; }
+
+        html.dark mark.note-marker-zolty { background-color: rgba(250, 204, 21, 0.28); color: #fef08a; }
+        html.dark mark.note-marker-zielony { background-color: rgba(52, 211, 153, 0.25); color: #a7f3d0; }
+        html.dark mark.note-marker-niebieski { background-color: rgba(56, 189, 248, 0.25); color: #bae6fd; }
+        html.dark mark.note-marker-rozowy { background-color: rgba(244, 114, 182, 0.25); color: #fbcfe8; }
+        html.dark mark.note-marker-pomaranczowy { background-color: rgba(251, 146, 60, 0.28); color: #fed7aa; }
+        html.dark mark.note-marker-fioletowy { background-color: rgba(192, 132, 252, 0.28); color: #e9d5ff; }
+
+        /* Stylizacja tabelek w artykułach */
+        .prose .table-scroll-wrapper {
+            margin: 1.75rem 0;
+            overflow-x: auto;
+            border-radius: 0.875rem;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        html.dark .prose .table-scroll-wrapper {
+            border-color: #334155;
+            background: #0f172a;
+        }
+        .prose .table-scroll-wrapper table {
+            margin: 0 !important;
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.92em;
+            line-height: 1.55;
+        }
+        .prose .table-scroll-wrapper thead th {
+            background: #f1f5f9;
+            color: #0f172a;
+            font-weight: 700;
+            padding: 0.75rem 1rem;
+            border-bottom: 2px solid #cbd5e1;
+            border-right: 1px solid #e2e8f0;
+            text-align: left;
+        }
+        html.dark .prose .table-scroll-wrapper thead th {
+            background: #1e293b;
+            color: #f8fafc;
+            border-bottom-color: #475569;
+            border-right-color: #334155;
+        }
+        .prose .table-scroll-wrapper tbody td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            border-right: 1px solid #f1f5f9;
+            vertical-align: top;
+        }
+        html.dark .prose .table-scroll-wrapper tbody td {
+            border-bottom-color: #1e293b;
+            border-right-color: #1e293b;
+        }
+        .prose .table-scroll-wrapper thead th:last-child,
+        .prose .table-scroll-wrapper tbody td:last-child {
+            border-right: none;
+        }
+        .prose .table-scroll-wrapper tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .prose .table-scroll-wrapper tbody tr:nth-child(even) {
+            background: rgba(241, 245, 249, 0.55);
+        }
+        html.dark .prose .table-scroll-wrapper tbody tr:nth-child(even) {
+            background: rgba(30, 41, 59, 0.45);
+        }
+        .prose .table-scroll-wrapper tbody tr:hover {
+            background: rgba(224, 231, 255, 0.4);
+        }
+        html.dark .prose .table-scroll-wrapper tbody tr:hover {
+            background: rgba(49, 46, 129, 0.35);
+        }
+
         /* Print styles */
         @media print {
             body { background: white !important; }
             .no-print { display: none !important; }
             #article-content > div { box-shadow: none !important; border: none !important; padding: 0 !important; }
+            mark.note-marker, .note-color, .prose .table-scroll-wrapper thead th {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
         }
     </style>
     
@@ -339,7 +452,7 @@
         <p class="text-center text-slate-500 dark:text-slate-400 text-sm font-medium">&copy; 2026 Nauczyciel Języka Polskiego.</p>
     </footer>
 
-    <script src="app.js?v=8"></script>
+    <script src="app.js?v=9"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

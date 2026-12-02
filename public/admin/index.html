@@ -6,9 +6,187 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <title>Panel Administratora - Sveltia CMS</title>
 
+    <style>
+      /* Podgląd kolorów tekstu na żywo wewnątrz edytora Sveltia CMS */
+      .tlw-cms-color { font-weight: inherit; }
+      .tlw-cms-color-czerwony { color: #dc2626; }
+      .tlw-cms-color-niebieski { color: #2563eb; }
+      .tlw-cms-color-indygo { color: #4f46e5; }
+      .tlw-cms-color-zielony { color: #059669; }
+      .tlw-cms-color-pomaranczowy { color: #d97706; }
+      .tlw-cms-color-fioletowy { color: #9333ea; }
+      .tlw-cms-color-rozowy { color: #db2777; }
+
+      :root[data-theme="dark"] .tlw-cms-color-czerwony { color: #f87171; }
+      :root[data-theme="dark"] .tlw-cms-color-niebieski { color: #60a5fa; }
+      :root[data-theme="dark"] .tlw-cms-color-indygo { color: #818cf8; }
+      :root[data-theme="dark"] .tlw-cms-color-zielony { color: #34d399; }
+      :root[data-theme="dark"] .tlw-cms-color-pomaranczowy { color: #fbbf24; }
+      :root[data-theme="dark"] .tlw-cms-color-fioletowy { color: #c084fc; }
+      :root[data-theme="dark"] .tlw-cms-color-rozowy { color: #f472b6; }
+
+      /* Podgląd markera (zakreślacza) na żywo wewnątrz edytora Sveltia CMS */
+      .tlw-cms-marker {
+        padding: 0.08em 0.34em;
+        border-radius: 0.32em;
+        color: #0f172a;
+      }
+      .tlw-cms-marker-zolty { background-color: #fef08a; color: #1e293b; }
+      .tlw-cms-marker-zielony { background-color: #bbf7d0; color: #064e3b; }
+      .tlw-cms-marker-niebieski { background-color: #bae6fd; color: #0c4a6e; }
+      .tlw-cms-marker-rozowy { background-color: #fbcfe8; color: #831843; }
+      .tlw-cms-marker-pomaranczowy { background-color: #fed7aa; color: #7c2d12; }
+      .tlw-cms-marker-fioletowy { background-color: #e9d5ff; color: #4c1d95; }
+
+      :root[data-theme="dark"] .tlw-cms-marker-zolty { background-color: rgba(250, 204, 21, 0.3); color: #fef08a; }
+      :root[data-theme="dark"] .tlw-cms-marker-zielony { background-color: rgba(52, 211, 153, 0.28); color: #a7f3d0; }
+      :root[data-theme="dark"] .tlw-cms-marker-niebieski { background-color: rgba(56, 189, 248, 0.28); color: #bae6fd; }
+      :root[data-theme="dark"] .tlw-cms-marker-rozowy { background-color: rgba(244, 114, 182, 0.28); color: #fbcfe8; }
+      :root[data-theme="dark"] .tlw-cms-marker-pomaranczowy { background-color: rgba(251, 146, 60, 0.3); color: #fed7aa; }
+      :root[data-theme="dark"] .tlw-cms-marker-fioletowy { background-color: rgba(192, 132, 252, 0.3); color: #e9d5ff; }
+
+      /* Okienko wyboru koloru i markera */
+      dialog#tlw-style-dialog {
+        margin: auto;
+        padding: 0;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        border-radius: 16px;
+        width: min(440px, calc(100vw - 24px));
+        background: #ffffff;
+        color: #0f172a;
+        box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      }
+      dialog#tlw-style-dialog::backdrop {
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(3px);
+      }
+      :root[data-theme="dark"] dialog#tlw-style-dialog {
+        background: #1e293b;
+        color: #f8fafc;
+        border-color: #334155;
+      }
+      .tlw-dlg-box { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+      .tlw-dlg-title { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+      .tlw-dlg-label { font-size: 12px; font-weight: 600; opacity: 0.8; margin-bottom: 5px; display: block; }
+      .tlw-dlg-row { display: flex; gap: 8px; align-items: center; }
+      .tlw-dlg-input {
+        flex: 1;
+        min-width: 0;
+        padding: 9px 12px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: inherit;
+        font-size: 14px;
+        outline: none;
+      }
+      .tlw-dlg-input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
+      :root[data-theme="dark"] .tlw-dlg-input { background: #0f172a; border-color: #475569; }
+      .tlw-bold-btn {
+        height: 37px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: inherit;
+        font-weight: 800;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      :root[data-theme="dark"] .tlw-bold-btn { background: #0f172a; border-color: #475569; }
+      .tlw-bold-btn.active {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: #ffffff;
+      }
+      .tlw-swatches {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        gap: 8px;
+      }
+      .tlw-swatch-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 2px solid transparent;
+        background: rgba(148, 163, 184, 0.12);
+        color: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.15s;
+      }
+      .tlw-swatch-btn:hover { background: rgba(148, 163, 184, 0.22); }
+      .tlw-swatch-btn.selected {
+        border-color: #4f46e5;
+        background: rgba(79, 70, 229, 0.12);
+      }
+      :root[data-theme="dark"] .tlw-swatch-btn.selected {
+        border-color: #818cf8;
+        background: rgba(129, 140, 248, 0.18);
+      }
+      .tlw-swatch-dot {
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        flex-shrink: 0;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+      }
+      .tlw-preview-box {
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px dashed rgba(148, 163, 184, 0.45);
+        background: rgba(148, 163, 184, 0.06);
+        font-size: 15px;
+        line-height: 1.5;
+        min-height: 24px;
+        word-break: break-word;
+      }
+      .tlw-dlg-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .tlw-dlg-right { display: flex; gap: 8px; margin-left: auto; }
+      .tlw-btn {
+        padding: 8px 15px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .tlw-btn-cancel {
+        background: transparent;
+        border-color: rgba(148, 163, 184, 0.4);
+        color: inherit;
+      }
+      .tlw-btn-remove {
+        background: rgba(239, 68, 68, 0.1);
+        color: #dc2626;
+        border-color: rgba(239, 68, 68, 0.25);
+      }
+      :root[data-theme="dark"] .tlw-btn-remove { color: #f87171; }
+      .tlw-btn-save {
+        background: #4f46e5;
+        color: #ffffff;
+      }
+      .tlw-btn-save:hover { background: #4338ca; }
+    </style>
+
     <!-- Koder MP3 (lamejs) do automatycznej kompresji nagrań lektora w przeglądarce -->
     <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
     <script>
+      // Ręczna inicjalizacja Sveltia CMS po zarejestrowaniu przycisków Koloru i Markera
+      window.CMS_MANUAL_INIT = true;
+
       (function () {
         const TARGET_SAMPLE_RATE = 22050; // 22.05 kHz
         const TARGET_BITRATE = 32;        // 32 kbps
@@ -216,5 +394,323 @@
   <body>
     <!-- Ładujemy Sveltia CMS -->
     <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <script>
+      (function () {
+        const TEXT_COLORS = [
+          { id: 'czerwony', label: 'Czerwony', dot: '#dc2626' },
+          { id: 'niebieski', label: 'Niebieski', dot: '#2563eb' },
+          { id: 'indygo', label: 'Indygo', dot: '#4f46e5' },
+          { id: 'zielony', label: 'Zielony', dot: '#059669' },
+          { id: 'pomaranczowy', label: 'Pomarańczowy', dot: '#d97706' },
+          { id: 'fioletowy', label: 'Fioletowy', dot: '#9333ea' },
+          { id: 'rozowy', label: 'Różowy', dot: '#db2777' }
+        ];
+
+        const MARKER_COLORS = [
+          { id: 'zolty', label: 'Żółty', dot: '#fde047' },
+          { id: 'zielony', label: 'Zielony', dot: '#86efac' },
+          { id: 'niebieski', label: 'Niebieski', dot: '#7dd3fc' },
+          { id: 'rozowy', label: 'Różowy', dot: '#f9a8d4' },
+          { id: 'pomaranczowy', label: 'Pomarańczowy', dot: '#fdba74' },
+          { id: 'fioletowy', label: 'Fioletowy', dot: '#d8b4fe' }
+        ];
+
+        const HEX_REGEX = /^#[0-9a-fA-F]{3,6}$/;
+
+        function parseBoldState(rawText) {
+          const str = String(rawText || '').replace(/[\r\n]+/g, ' ');
+          const m = str.match(/^\*\*([\s\S]+)\*\*$/);
+          if (m) {
+            return { cleanText: m[1], isBold: true };
+          }
+          return { cleanText: str, isBold: false };
+        }
+
+        function buildStyledElement(kind, color, rawText) {
+          const { cleanText, isBold } = parseBoldState(rawText);
+          const display = cleanText || (kind === 'marker' ? 'zakreślony tekst' : 'kolorowy tekst');
+          const el = document.createElement(kind === 'marker' ? 'mark' : 'span');
+          if (isBold) {
+            el.style.fontWeight = '700';
+          }
+          const c = String(color || '').trim().toLowerCase();
+          if (c === 'brak') {
+            el.textContent = display;
+            return el;
+          }
+          if (kind === 'marker') {
+            el.className = 'tlw-cms-marker';
+            if (HEX_REGEX.test(c)) {
+              el.style.backgroundColor = c;
+              el.style.color = '#0f172a';
+            } else {
+              const preset = MARKER_COLORS.some(p => p.id === c) ? c : 'zolty';
+              el.classList.add('tlw-cms-marker-' + preset);
+            }
+          } else {
+            el.className = 'tlw-cms-color';
+            if (HEX_REGEX.test(c)) {
+              el.style.color = c;
+            } else {
+              const preset = TEXT_COLORS.some(p => p.id === c) ? c : 'czerwony';
+              el.classList.add('tlw-cms-color-' + preset);
+            }
+          }
+          el.textContent = display;
+          return el;
+        }
+
+        function openStyleDialog({ kind, initialText, initialColor, isEdit }) {
+          return new Promise((resolve) => {
+            let dlg = document.getElementById('tlw-style-dialog');
+            if (dlg) dlg.remove();
+
+            dlg = document.createElement('dialog');
+            dlg.id = 'tlw-style-dialog';
+
+            const presets = kind === 'marker' ? MARKER_COLORS : TEXT_COLORS;
+            const defaultColor = kind === 'marker' ? 'zolty' : 'czerwony';
+            let selectedColor = String(initialColor || defaultColor).trim().toLowerCase();
+            if (selectedColor === 'brak') selectedColor = defaultColor;
+
+            const parsed = parseBoldState(initialText);
+            let isBold = parsed.isBold;
+
+            const isCustomHex = HEX_REGEX.test(selectedColor);
+            const initialHexVal = isCustomHex ? selectedColor : (kind === 'marker' ? '#fef08a' : '#dc2626');
+
+            dlg.innerHTML = `
+              <form method="dialog" class="tlw-dlg-box">
+                <h3 class="tlw-dlg-title">
+                  <span>${kind === 'marker' ? '🖍️ Marker (Zakreślacz)' : '🎨 Kolor wybranej frazy'}</span>
+                </h3>
+
+                <div>
+                  <label class="tlw-dlg-label" for="tlw-phrase-input">Tekst / fraza:</label>
+                  <div class="tlw-dlg-row">
+                    <input id="tlw-phrase-input" class="tlw-dlg-input" type="text" placeholder="Wpisz frazę..." />
+                    <button type="button" id="tlw-bold-toggle" class="tlw-bold-btn ${isBold ? 'active' : ''}" title="Pogrubienie (B)">B</button>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="tlw-dlg-label">${kind === 'marker' ? 'Wybierz kolor markera (dwuklik = od razu zastosuj):' : 'Wybierz kolor tekstu (dwuklik = od razu zastosuj):'}</span>
+                  <div class="tlw-swatches" id="tlw-swatches"></div>
+                  <div class="tlw-dlg-row" style="margin-top: 8px;">
+                    <label class="tlw-dlg-label" for="tlw-custom-hex" style="margin: 0;">Lub własny kolor:</label>
+                    <input id="tlw-custom-hex" type="color" value="${initialHexVal}" style="width: 36px; height: 28px; border: none; background: transparent; cursor: pointer; padding: 0;" />
+                  </div>
+                </div>
+
+                <div>
+                  <span class="tlw-dlg-label">Podgląd na żywo:</span>
+                  <div class="tlw-preview-box" id="tlw-live-preview"></div>
+                </div>
+
+                <div class="tlw-dlg-actions">
+                  ${isEdit ? `<button type="button" id="tlw-btn-remove" class="tlw-btn tlw-btn-remove">${kind === 'marker' ? 'Usuń marker' : 'Usuń kolor'}</button>` : ''}
+                  <div class="tlw-dlg-right">
+                    <button type="button" id="tlw-btn-cancel" class="tlw-btn tlw-btn-cancel">Anuluj</button>
+                    <button type="submit" id="tlw-btn-save" class="tlw-btn tlw-btn-save">Zastosuj</button>
+                  </div>
+                </div>
+              </form>
+            `;
+
+            document.body.appendChild(dlg);
+
+            const phraseInput = dlg.querySelector('#tlw-phrase-input');
+            const boldBtn = dlg.querySelector('#tlw-bold-toggle');
+            const swatchesEl = dlg.querySelector('#tlw-swatches');
+            const customHexInput = dlg.querySelector('#tlw-custom-hex');
+            const previewEl = dlg.querySelector('#tlw-live-preview');
+            const cancelBtn = dlg.querySelector('#tlw-btn-cancel');
+            const removeBtn = dlg.querySelector('#tlw-btn-remove');
+            const formEl = dlg.querySelector('form');
+
+            phraseInput.value = parsed.cleanText;
+
+            let settled = false;
+            function finish(result) {
+              if (settled) return;
+              settled = true;
+              try { if (dlg.open) dlg.close(); } catch (e) {}
+              dlg.remove();
+              resolve(result);
+            }
+
+            function buildFinalText() {
+              const clean = phraseInput.value.replace(/[\r\n]+/g, ' ').trim();
+              if (!clean) return '';
+              return isBold ? `**${clean}**` : clean;
+            }
+
+            function renderSwatchesAndPreview() {
+              swatchesEl.innerHTML = '';
+              presets.forEach(p => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'tlw-swatch-btn' + (selectedColor === p.id ? ' selected' : '');
+                btn.innerHTML = `<span class="tlw-swatch-dot" style="background:${p.dot}"></span><span>${p.label}</span>`;
+                btn.addEventListener('click', () => {
+                  selectedColor = p.id;
+                  renderSwatchesAndPreview();
+                });
+                btn.addEventListener('dblclick', () => {
+                  selectedColor = p.id;
+                  const finalText = buildFinalText();
+                  if (finalText) {
+                    finish({ color: selectedColor, text: finalText });
+                  }
+                });
+                swatchesEl.appendChild(btn);
+              });
+
+              previewEl.replaceChildren(
+                document.createTextNode('Przykład w zdaniu: '),
+                buildStyledElement(kind, selectedColor, buildFinalText() || 'ważne pojęcie z lektury'),
+                document.createTextNode('.')
+              );
+            }
+
+            boldBtn.addEventListener('click', () => {
+              isBold = !isBold;
+              boldBtn.classList.toggle('active', isBold);
+              renderSwatchesAndPreview();
+            });
+
+            phraseInput.addEventListener('input', renderSwatchesAndPreview);
+
+            customHexInput.addEventListener('input', () => {
+              selectedColor = customHexInput.value.toLowerCase();
+              renderSwatchesAndPreview();
+            });
+
+            cancelBtn.addEventListener('click', () => finish(undefined));
+
+            if (removeBtn) {
+              removeBtn.addEventListener('click', () => {
+                const clean = phraseInput.value.replace(/[\r\n]+/g, ' ').trim();
+                finish(clean ? { color: 'brak', text: isBold ? `**${clean}**` : clean } : undefined);
+              });
+            }
+
+            formEl.addEventListener('submit', (e) => {
+              e.preventDefault();
+              const finalText = buildFinalText();
+              if (!finalText) {
+                phraseInput.focus();
+                return;
+              }
+              finish({ color: selectedColor, text: finalText });
+            });
+
+            dlg.addEventListener('cancel', (e) => {
+              e.preventDefault();
+              finish(undefined);
+            });
+
+            dlg.addEventListener('click', (e) => {
+              if (e.target === dlg) {
+                finish(undefined);
+              }
+            });
+
+            renderSwatchesAndPreview();
+            dlg.showModal();
+
+            requestAnimationFrame(() => {
+              if (!phraseInput.value.trim()) {
+                phraseInput.focus();
+              } else {
+                dlg.querySelector('#tlw-btn-save')?.focus();
+              }
+            });
+          });
+        }
+
+        try {
+          if (window.CMS && typeof window.CMS.registerEditorComponent === 'function') {
+            // 1. Przycisk "Kolor tekstu" (ikona A z paskiem koloru) bezpośrednio na pasku narzędzi
+            window.CMS.registerEditorComponent({
+              id: 'kolor',
+              label: 'Kolor tekstu',
+              icon: 'format_color_text',
+              trigger: 'button',
+              fields: [],
+              pattern: /\[kolor=([^\]]+)\]((?:(?!\[\/?kolor\b).)+)\[\/kolor\]/,
+              fromBlock: (match) => ({
+                color: (match[1] || 'czerwony').trim(),
+                text: match[2] || ''
+              }),
+              toBlock: ({ color, text }) => {
+                if (!text) return '';
+                if (color === 'brak') return text;
+                return `[kolor=${color || 'czerwony'}]${text}[/kolor]`;
+              },
+              createMarkdown: () => '[kolor=czerwony]wpisz tekst[/kolor]',
+              toPreview: ({ color, text }) => buildStyledElement('kolor', color, text),
+              inlinePattern: {
+                trigger: '[kolor=',
+                onInsert: ({ selectedText }) => openStyleDialog({
+                  kind: 'kolor',
+                  initialText: selectedText || '',
+                  initialColor: 'czerwony',
+                  isEdit: false
+                }),
+                onEdit: ({ data }) => openStyleDialog({
+                  kind: 'kolor',
+                  initialText: data?.text || '',
+                  initialColor: data?.color || 'czerwony',
+                  isEdit: true
+                })
+              }
+            });
+
+            // 2. Przycisk "Marker (Zakreślacz)" bezpośrednio na pasku narzędzi
+            window.CMS.registerEditorComponent({
+              id: 'marker',
+              label: 'Marker (Zakreślacz)',
+              icon: 'format_ink_highlighter',
+              trigger: 'button',
+              fields: [],
+              pattern: /\[marker=([^\]]+)\]((?:(?!\[\/?marker\b).)+)\[\/marker\]/,
+              fromBlock: (match) => ({
+                color: (match[1] || 'zolty').trim(),
+                text: match[2] || ''
+              }),
+              toBlock: ({ color, text }) => {
+                if (!text) return '';
+                if (color === 'brak') return text;
+                return `[marker=${color || 'zolty'}]${text}[/marker]`;
+              },
+              createMarkdown: () => '[marker=zolty]wpisz tekst[/marker]',
+              toPreview: ({ color, text }) => buildStyledElement('marker', color, text),
+              inlinePattern: {
+                trigger: '[marker=',
+                onInsert: ({ selectedText }) => openStyleDialog({
+                  kind: 'marker',
+                  initialText: selectedText || '',
+                  initialColor: 'zolty',
+                  isEdit: false
+                }),
+                onEdit: ({ data }) => openStyleDialog({
+                  kind: 'marker',
+                  initialText: data?.text || '',
+                  initialColor: data?.color || 'zolty',
+                  isEdit: true
+                })
+              }
+            });
+          }
+        } catch (err) {
+          console.error('Błąd rejestracji narzędzi tekstowych CMS:', err);
+        } finally {
+          if (window.CMS && typeof window.CMS.init === 'function') {
+            window.CMS.init();
+          }
+        }
+      })();
+    </script>
   </body>
 </html>

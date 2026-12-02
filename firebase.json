@@ -28,7 +28,7 @@
         ]
       },
       {
-        "source": "**/*.@(html|json)",
+        "source": "**/*.@(html|json|yml|yaml)",
         "headers": [
           {
             "key": "Cache-Control",

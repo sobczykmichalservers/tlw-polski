@@ -679,8 +679,12 @@ document.addEventListener("DOMContentLoaded", () => {
             let plain = (post.content || '')
                 .replace(/\\?\[audio(?::[^\]]*)?\\?\]/gi, '')
                 .replace(/\\?\[\/?quiz(?::[^\]]*)?\\?\]/gi, '')
+                .replace(/\\?\[(?:kolor|marker)=[^\]]+\\?\]([\s\S]*?)\\?\[\/(?:kolor|marker)\\?\]/gi, '$1')
+                .replace(/\\?\[(?:kolor|marker)=[^\]]+\\?\]([\s\S]*?)\\?\[\/(?:kolor|marker)\\?\]/gi, '$1')
+                .replace(/(^|\n)\s*\|[\s\-:|]+\|\s*(?=\n|$)/g, ' ')
+                .replace(/\|/g, ' ')
                 .replace(/\\?<[^>]+\\?>/g, ' ')
-                .replace(/(\*|_|#|-|\d\.)/g, '')
+                .replace(/(\*|_|#|-|\d\.|==)/g, '')
                 .replace(/\s+/g, ' ')
                 .trim();
             const excerpt = plain.length > 100 ? plain.substring(0, 100) + '...' : plain;
@@ -810,6 +814,52 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
     }
 
+    const VALID_TEXT_COLORS = new Set(['czerwony', 'niebieski', 'indygo', 'zielony', 'pomaranczowy', 'fioletowy', 'rozowy']);
+    const VALID_MARKER_COLORS = new Set(['zolty', 'zielony', 'niebieski', 'rozowy', 'pomaranczowy', 'fioletowy']);
+    const SAFE_HEX_COLOR = /^#[0-9a-fA-F]{3,6}$/;
+
+    function normalizeStyleKey(raw) {
+        return String(raw || '')
+            .trim()
+            .toLowerCase()
+            .replace(/ą/g, 'a')
+            .replace(/ć/g, 'c')
+            .replace(/ę/g, 'e')
+            .replace(/ł/g, 'l')
+            .replace(/ń/g, 'n')
+            .replace(/ó/g, 'o')
+            .replace(/ś/g, 's')
+            .replace(/[źż]/g, 'z');
+    }
+
+    function applyInlineStyles(content) {
+        let out = content;
+        for (let pass = 0; pass < 2; pass++) {
+            out = out.replace(/\\?\[kolor=([^\]\\\r\n]+)\\?\]((?:(?!\\?\[\/?kolor\b)[\s\S])+?)\\?\[\/kolor\\?\]/gi, (m, rawColor, inner) => {
+                const key = normalizeStyleKey(rawColor);
+                const cleanInner = inner.replace(/\\([[\]])/g, '$1');
+                if (key === 'brak') return cleanInner;
+                if (SAFE_HEX_COLOR.test(key)) {
+                    return `<span class="note-color" style="color:${key}">${cleanInner}</span>`;
+                }
+                const preset = VALID_TEXT_COLORS.has(key) ? key : 'czerwony';
+                return `<span class="note-color note-color-${preset}">${cleanInner}</span>`;
+            });
+
+            out = out.replace(/\\?\[marker=([^\]\\\r\n]+)\\?\]((?:(?!\\?\[\/?marker\b)[\s\S])+?)\\?\[\/marker\\?\]/gi, (m, rawColor, inner) => {
+                const key = normalizeStyleKey(rawColor);
+                const cleanInner = inner.replace(/\\([[\]])/g, '$1');
+                if (key === 'brak') return cleanInner;
+                if (SAFE_HEX_COLOR.test(key)) {
+                    return `<mark class="note-marker" style="background-color:${key};color:#0f172a">${cleanInner}</mark>`;
+                }
+                const preset = VALID_MARKER_COLORS.has(key) ? key : 'zolty';
+                return `<mark class="note-marker note-marker-${preset}">${cleanInner}</mark>`;
+            });
+        }
+        return out;
+    }
+
     function renderArticle(post) {
         const img = post.thumbnail ? resolveMediaUrl(post.thumbnail) : '';
         const audioUrl = post.audio ? resolveMediaUrl(post.audio) : '';
@@ -822,7 +872,10 @@ document.addEventListener("DOMContentLoaded", () => {
         // 1. Odblokowanie tagów HTML dla quizów (<details>, <summary>, <p>), gdyby zostały wpisane w trybie Rich Text
         rawContent = rawContent.replace(/\\<(\/?(?:details|summary|p))\\?>/gi, '<$1>');
 
-        // 2. Obsługa prostego zapisu quizów/fiszek: [quiz: Pytanie?] Odpowiedź [/quiz] (działa zarówno w Rich Text jak i Markdown)
+        // 2. Obsługa kolorów wybranych fraz [kolor=...]...[/kolor] oraz markera [marker=...]...[/marker]
+        rawContent = applyInlineStyles(rawContent);
+
+        // 3. Obsługa prostego zapisu quizów/fiszek: [quiz: Pytanie?] Odpowiedź [/quiz] (działa zarówno w Rich Text jak i Markdown)
         rawContent = rawContent.replace(/\\?\[quiz:\s*([^\]]+?)\\?\]([\s\S]*?)\\?\[\/quiz\\?\]/gi, (match, question, answer) => {
             const cleanQ = question.replace(/\\([[\]])/g, '$1').replace(/\n+/g, ' ').trim();
             const cleanA = answer.replace(/\\([[\]])/g, '$1').trim();
@@ -830,7 +883,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return `\n\n<details><summary>${cleanQ}</summary><p>${htmlA}</p></details>\n\n`;
         });
 
-        // 3. Wykrywanie plików .mp3 wstawionych bezpośrednio w tekście: ![Tytuł](/images/plik.mp3) lub [Tytuł](/images/plik.mp3)
+        // 4. Wykrywanie plików .mp3 wstawionych bezpośrednio w tekście: ![Tytuł](/images/plik.mp3) lub [Tytuł](/images/plik.mp3)
         rawContent = rawContent.replace(/!?\[([^\]]*)\]\(\s*([^\s)]+\.mp3)\s*\)/gi, (match, label, src) => {
             const cleanLabel = label.replace(/\\([[\]])/g, '$1').trim() || '🎧 Odsłuchaj nagranie';
             const idx = audioSlots.length;
@@ -838,7 +891,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return `\n\n@@AUDIO_SLOT_${idx}@@\n\n`;
         });
 
-        // 4. Wykrywanie znacznika [audio] lub [audio: Własny tytuł] w dowolnym wybranym miejscu artykułu
+        // 5. Wykrywanie znacznika [audio] lub [audio: Własny tytuł] w dowolnym wybranym miejscu artykułu
         rawContent = rawContent.replace(/\\?\[audio(?::\s*([^\]]*?))?\\?\]/gi, (match, arg) => {
             const cleanArg = (arg || '').replace(/\\([[\]])/g, '$1').trim();
             if (/\.mp3$/i.test(cleanArg)) {
@@ -853,22 +906,31 @@ document.addEventListener("DOMContentLoaded", () => {
             return `\n\n@@AUDIO_SLOT_${idx}@@\n\n`;
         });
 
-        // 5. Rozwiązanie ścieżek obrazków z CMS (/images/...) w treści notatki markdown
-        rawContent = rawContent.replace(/!\[(.*?)\]\(\s*(\/images\/[^\s)]+)\s*\)/g, (match, alt, src) => {
-            return `![${alt}](${resolveMediaUrl(src)})`;
+        // 6. Rozwiązanie ścieżek obrazków z CMS (/images/...) w treści notatki markdown (również z opcjonalnym tytułem w cudzysłowie)
+        rawContent = rawContent.replace(/!\[(.*?)\]\(\s*(\/images\/[^\s)"]+)(\s+"[^"]*")?\s*\)/g, (match, alt, src, titlePart) => {
+            return `![${alt}](${resolveMediaUrl(src)}${titlePart || ''})`;
         });
 
         // Generowanie HTML
-        const html = DOMPurify.sanitize(marked.parse(rawContent), { ADD_TAGS: ['details', 'summary'] });
-        const words = rawContent.replace(/@@AUDIO_SLOT_\d+@@/g, '').trim().split(/\s+/).length;
+        const html = DOMPurify.sanitize(marked.parse(rawContent), { ADD_TAGS: ['details', 'summary', 'mark'] });
+        const words = rawContent.replace(/@@AUDIO_SLOT_\d+@@/g, '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length;
         const time = `${Math.ceil(words / 200)} min czytania`;
 
         const isFav = favorites.includes(post.slug);
         const heartColor = isFav ? 'text-red-500 fill-current' : 'text-slate-400 dark:text-slate-500';
 
-        // Generowanie Spisu Treści (TOC)
+        // Generowanie Spisu Treści (TOC) oraz responsywnych kontenerów dla tabelek
         const tempDiv = document.createElement('div');
         tempDiv.innerHTML = html;
+
+        tempDiv.querySelectorAll('table').forEach(table => {
+            if (table.parentElement && table.parentElement.classList.contains('table-scroll-wrapper')) return;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'table-scroll-wrapper';
+            table.parentNode.insertBefore(wrapper, table);
+            wrapper.appendChild(table);
+        });
+
         const headings = tempDiv.querySelectorAll('h1, h2, h3');
         let tocHtml = '';
         
